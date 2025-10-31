@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${brand.id != null ? 'Редактирование бренда' : 'Добавление бренда'} + ' - TechStore'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 th:text="${brand.id != null ? 'Редактирование бренда' : 'Добавление бренда'}"></h1>
+
+            <!-- Сообщения об ошибке -->
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/brands/save}" th:object="${brand}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="brandName">Название бренда *</label>
+                            <input type="text" id="brandName" th:field="*{brandName}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('brandName')}" class="text-danger" th:errors="*{brandName}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="brandDescription">Описание</label>
+                            <textarea id="brandDescription" th:field="*{brandDescription}" class="form-control" rows="4"></textarea>
+                            <div th:if="${#fields.hasErrors('brandDescription')}" class="text-danger" th:errors="*{brandDescription}"></div>
+                        </div>
+
+                        
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="country">Страна</label>
+                            <input type="text" id="country" th:field="*{country}" class="form-control">
+                            <div th:if="${#fields.hasErrors('country')}" class="text-danger" th:errors="*{country}"></div>
+                        </div>
+
+                        
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${brand.id != null ? 'Обновить' : 'Создать'}"></span>
+                    </button>
+                    <a th:href="@{/brands}" class="btn btn-secondary" style="margin-left: 10px;">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

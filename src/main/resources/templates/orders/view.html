@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Заказ #<span th:text="${order.orderNumber}"></span> - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🛒 Заказ #<span th:text="${order.orderNumber}"></span></h1>
+
+            <!-- Сообщения об успехе/ошибке -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div th:if="${order != null}">
+                <div class="row">
+                    <div class="col-md-6">
+                        <h3>Информация о заказе</h3>
+                        <table class="table">
+                            <tr>
+                                <td><strong>Номер заказа:</strong></td>
+                                <td th:text="${order.orderNumber}"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Статус:</strong></td>
+                                <td>
+                                    <span th:switch="${order.orderStatus}" style="padding: 4px 8px; border-radius: 4px; font-size: 0.9rem;">
+                                        <span th:case="PENDING" style="background: #f39c12; color: white;">В ожидании</span>
+                                        <span th:case="CONFIRMED" style="background: #3498db; color: white;">Подтвержден</span>
+                                        <span th:case="PROCESSING" style="background: #9b59b6; color: white;">В обработке</span>
+                                        <span th:case="SHIPPED" style="background: #e67e22; color: white;">Отправлен</span>
+                                        <span th:case="DELIVERED" style="background: #27ae60; color: white;">Доставлен</span>
+                                        <span th:case="CANCELLED" style="background: #e74c3c; color: white;">Отменен</span>
+                                        <span th:case="RETURNED" style="background: #95a5a6; color: white;">Возвращен</span>
+                                    </span>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td><strong>Общая сумма:</strong></td>
+                                <td style="font-weight: bold; color: #e74c3c; font-size: 1.2rem;" 
+                                    th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 2, 'POINT')} + ' ₽'"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Дата создания:</strong></td>
+                                <td th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                            </tr>
+                            <tr th:if="${order.updatedAt != null}">
+                                <td><strong>Дата обновления:</strong></td>
+                                <td th:text="${#temporals.format(order.updatedAt, 'dd.MM.yyyy HH:mm')}"></td>
+                            </tr>
+                        </table>
+                    </div>
+
+                    <div class="col-md-6">
+                        <h3>Информация о клиенте</h3>
+                        <table class="table">
+                            <tr>
+                                <td><strong>Имя:</strong></td>
+                                <td th:text="${order.customerName}"></td>
+                            </tr>
+                            <tr th:if="${order.customerPhone != null}">
+                                <td><strong>Телефон:</strong></td>
+                                <td th:text="${order.customerPhone}"></td>
+                            </tr>
+                            <tr th:if="${order.customerEmail != null}">
+                                <td><strong>Email:</strong></td>
+                                <td th:text="${order.customerEmail}"></td>
+                            </tr>
+                            <tr>
+                                <td><strong>Адрес доставки:</strong></td>
+                                <td th:text="${order.shippingAddress}"></td>
+                            </tr>
+                            <tr th:if="${order.notes != null}">
+                                <td><strong>Примечания:</strong></td>
+                                <td th:text="${order.notes}"></td>
+                            </tr>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Товары в заказе -->
+                <div th:if="${order.orderItems != null and !order.orderItems.empty}">
+                    <h3>Товары в заказе</h3>
+                    <div class="table-responsive">
+                        <table class="table">
+                            <thead>
+                                <tr>
+                                    <th>Товар</th>
+                                    <th>Количество</th>
+                                    <th>Цена за единицу</th>
+                                    <th>Общая цена</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr th:each="item : ${order.orderItems}">
+                                    <td>
+                                        <div th:text="${item.productName}"></div>
+                                        <small th:if="${item.productImageURL}" style="color: #666;">
+                                            <img th:src="${item.productImageURL}" th:alt="${item.productName}" 
+                                                 style="width: 30px; height: 30px; object-fit: cover; border-radius: 4px; margin-right: 5px;">
+                                        </small>
+                                    </td>
+                                    <td th:text="${item.quantity}"></td>
+                                    <td th:text="${#numbers.formatDecimal(item.unitPrice, 0, 'COMMA', 2, 'POINT')} + ' ₽'"></td>
+                                    <td style="font-weight: bold;" th:text="${#numbers.formatDecimal(item.totalPrice, 0, 'COMMA', 2, 'POINT')} + ' ₽'"></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Изменение статуса -->
+                <div style="margin-top: 30px;">
+                    <h3>Изменить статус заказа</h3>
+                    <form th:action="@{/orders/update-status/{id}(id=${order.id})}" method="post">
+                        <div class="form-group">
+                            <select name="orderStatus" class="form-control" style="max-width: 300px; display: inline-block;">
+                                <option value="PENDING" th:selected="${order.orderStatus == 'PENDING'}">В ожидании</option>
+                                <option value="CONFIRMED" th:selected="${order.orderStatus == 'CONFIRMED'}">Подтвержден</option>
+                                <option value="PROCESSING" th:selected="${order.orderStatus == 'PROCESSING'}">В обработке</option>
+                                <option value="SHIPPED" th:selected="${order.orderStatus == 'SHIPPED'}">Отправлен</option>
+                                <option value="DELIVERED" th:selected="${order.orderStatus == 'DELIVERED'}">Доставлен</option>
+                                <option value="CANCELLED" th:selected="${order.orderStatus == 'CANCELLED'}">Отменен</option>
+                                <option value="RETURNED" th:selected="${order.orderStatus == 'RETURNED'}">Возвращен</option>
+                            </select>
+                            <button type="submit" class="btn btn-primary" style="margin-left: 10px;">Обновить статус</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <a th:href="@{/orders}" class="btn btn-secondary">← К списку заказов</a>
+                <a th:href="@{/}" class="btn btn-secondary">← На главную</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

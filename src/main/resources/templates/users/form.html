@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html
+  lang="ru"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title
+      th:text="${user.id != null ? 'Редактирование пользователя' : 'Создание пользователя'}"
+    >
+      Пользователь - TechStore
+    </title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-content">
+          <h1 class="logo">
+            <a th:href="@{/dashboard}" class="logo-link">🏠 TechStore</a>
+          </h1>
+          <div class="user-info" sec:authorize="isAuthenticated()">
+            <span class="welcome-text">
+              Добро пожаловать, <span th:text="${user?.username}"></span>!
+            </span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}" style="background: #e74c3c; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">ADMIN</span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''MANAGER'')')}" style="background: #3498db; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">MANAGER</span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''USER'')')}" style="background: #27ae60; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">USER</span>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+              <button type="submit" class="btn btn-secondary btn-sm">
+                Выйти
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navigation -->
+      <nav class="navigation" sec:authorize="isAuthenticated()">
+        <div class="nav-links">
+          <a th:href="@{/dashboard}" class="nav-link">
+            <span class="nav-icon">🏠</span> Главная
+          </a>
+          <a th:href="@{/products}" class="nav-link">
+            <span class="nav-icon">📦</span> Товары
+          </a>
+          <a th:href="@{/categories}" class="nav-link">
+            <span class="nav-icon">🏷️</span> Категории
+          </a>
+          <a th:href="@{/brands}" class="nav-link">
+            <span class="nav-icon">🏢</span> Бренды
+          </a>
+          <a th:href="@{/orders}" class="nav-link">
+            <span class="nav-icon">🛒</span> Заказы
+          </a>
+
+          <div sec:authorize="hasAnyAuthority('MANAGER','ADMIN')">
+            <a th:href="@{/orders}" class="nav-link">
+              <span class="nav-icon">📋</span> Управление заказами
+            </a>
+          </div>
+
+          <div sec:authorize="hasAuthority('ADMIN')" class="admin-links">
+            <a th:href="@{/users}" class="nav-link">
+              <span class="nav-icon">👥</span> Пользователи
+            </a>
+            <a th:href="@{/roles}" class="nav-link">
+              <span class="nav-icon">🔐</span> Роли
+            </a>
+            <a th:href="@{/audit}" class="nav-link">
+              <span class="nav-icon">📊</span> Аудит
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 30px;
+            "
+          >
+            <h1
+              th:text="${user.id != null ? '✏️ Редактирование пользователя' : '👑 Создание пользователя'}"
+            >
+              Пользователь
+            </h1>
+            <a th:href="@{/users}" class="btn btn-secondary">
+              <span>←</span> Назад к пользователям
+            </a>
+          </div>
+
+          <form
+            th:action="@{|/users/${user.id != null ? 'edit/' + user.id : 'create'}|}"
+            th:object="${user}"
+            method="post"
+            class="form-container"
+          >
+            <div class="form-row">
+              <div class="form-group">
+                <label for="username">👤 Имя пользователя *</label>
+                <input
+                  type="text"
+                  id="username"
+                  th:field="*{username}"
+                  placeholder="Введите имя пользователя"
+                  required
+                />
+                <div
+                  th:if="${errors != null and errors.containsKey('username')}"
+                  th:text="${errors.get('username')}"
+                  class="error-message"
+                ></div>
+                <p class="form-help">Уникальное имя для входа в систему</p>
+              </div>
+
+              <div class="form-group">
+                <label for="email">📧 Email *</label>
+                <input
+                  type="email"
+                  id="email"
+                  th:field="*{email}"
+                  placeholder="Введите email"
+                  required
+                />
+                <div
+                  th:if="${errors != null and errors.containsKey('email')}"
+                  th:text="${errors.get('email')}"
+                  class="error-message"
+                ></div>
+                <p class="form-help">Контактный email пользователя</p>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="password"
+                  >🔒 Пароль <span th:if="${user.id == null}">*</span></label
+                >
+                <input
+                  type="password"
+                  id="password"
+                  name="password"
+                  placeholder="Введите пароль"
+                  th:required="${user.id == null}"
+                />
+                <div
+                  th:if="${errors != null and errors.containsKey('password')}"
+                  th:text="${errors.get('password')}"
+                  class="error-message"
+                ></div>
+                <p class="form-help" th:if="${user.id == null}">
+                  Минимум 6 символов
+                </p>
+                <p class="form-help" th:if="${user.id != null}">
+                  Оставьте пустым, чтобы не изменять пароль
+                </p>
+              </div>
+
+              <div class="form-group">
+                <label for="role">🔐 Роль *</label>
+                <select id="role" name="roleId" required>
+                  <option value="">Выберите роль</option>
+                  <option
+                    th:each="role : ${roles}"
+                    th:value="${role.id}"
+                    th:text="${role.roleName}"
+                    th:selected="${user.role != null and user.role.id == role.id}"
+                  >
+                    Роль
+                  </option>
+                </select>
+                <div
+                  th:if="${errors != null and errors.containsKey('role')}"
+                  th:text="${errors.get('role')}"
+                  class="error-message"
+                ></div>
+                <p class="form-help">Выберите роль пользователя</p>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-lg">
+                <span
+                  th:text="${user.id != null ? '💾 Сохранить изменения' : '➕ Создать пользователя'}"
+                  >Сохранить</span
+                >
+              </button>
+              <a th:href="@{/users}" class="btn btn-secondary btn-lg">
+                <span>❌</span> Отмена
+              </a>
+            </div>
+          </form>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-content">
+          <p>&copy; 2025 TechStore. Все права защищены.</p>
+          <div class="footer-links">
+            <a th:href="@{/dashboard}" class="footer-link">Главная</a>
+            <a th:href="@{/products}" class="footer-link">Товары</a>
+            <a th:href="@{/categories}" class="footer-link">Категории</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

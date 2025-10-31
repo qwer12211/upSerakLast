@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html
+  lang="ru"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Пользователи - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-content">
+          <h1 class="logo">
+            <a th:href="@{/dashboard}" class="logo-link">TechStore</a>
+          </h1>
+          <div class="user-info" sec:authorize="isAuthenticated()">
+            <span class="welcome-text">
+              Добро пожаловать, <span th:text="${user?.username}"></span>!
+            </span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}" style="background: #e74c3c; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">ADMIN</span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''MANAGER'')')}" style="background: #3498db; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">MANAGER</span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''USER'')')}" style="background: #27ae60; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">USER</span>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+              <button type="submit" class="btn btn-secondary btn-sm">
+                Выйти
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navigation -->
+      <nav class="navigation" sec:authorize="isAuthenticated()">
+        <div class="nav-links">
+          <a th:href="@{/dashboard}" class="nav-link">
+            <span class="nav-icon">Главная</span>
+          </a>
+          <a th:href="@{/products}" class="nav-link">
+            <span class="nav-icon">Товары</span>
+          </a>
+          <a th:href="@{/categories}" class="nav-link">
+            <span class="nav-icon">Категории</span>
+          </a>
+          <a th:href="@{/brands}" class="nav-link">
+            <span class="nav-icon">Бренды</span>
+          </a>
+          <a th:href="@{/orders}" class="nav-link">
+            <span class="nav-icon">Заказы</span>
+          </a>
+
+          <div sec:authorize="hasAnyAuthority('MANAGER','ADMIN')">
+            <a th:href="@{/orders}" class="nav-link">
+              <span class="nav-icon">📋</span> Управление заказами
+            </a>
+          </div>
+
+          <div sec:authorize="hasAuthority('ADMIN')" class="admin-links">
+            <a th:href="@{/users}" class="nav-link">
+              <span class="nav-icon">👥</span> Пользователи
+            </a>
+            <a th:href="@{/roles}" class="nav-link">
+              <span class="nav-icon">🔐</span> Роли
+            </a>
+            <a th:href="@{/audit}" class="nav-link">
+              <span class="nav-icon">📊</span> Аудит
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header Section -->
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 30px;
+            "
+          >
+            <h1>Пользователи TechStore</h1>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap">
+              <a th:href="@{/users/create}" class="btn btn-primary">
+                Создать пользователя
+              </a>
+              <a th:href="@{/users/deleted}" class="btn btn-warning">
+                Удалённые пользователи
+              </a>
+              <a th:href="@{/dashboard}" class="btn btn-secondary"
+                >Дашборд</a
+              >
+              <a th:href="@{/users}" class="btn btn-secondary">Обновить</a>
+            </div>
+          </div>
+
+          <!-- Search Section -->
+          <div class="search-section">
+            <form th:action="@{/users}" method="get" class="search-form">
+              <input
+                type="text"
+                name="query"
+                th:value="${query}"
+                placeholder="Поиск пользователей..."
+                class="search-input"
+              />
+              <button type="submit" class="btn btn-primary">Поиск</button>
+              <a th:href="@{/users}" class="btn btn-secondary">Очистить</a>
+            </form>
+          </div>
+
+          <!-- Statistics -->
+          <div
+            class="card-grid"
+            style="
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              margin-bottom: 30px;
+            "
+          >
+            <div class="card">
+              <h3>Всего пользователей</h3>
+              <p class="stat-number" th:text="${users.size()}">0</p>
+            </div>
+            <div class="card">
+              <h3>Найдено</h3>
+              <p
+                class="stat-number"
+                th:text="${query != null && !query.isEmpty()} ? ${users.size()} : ${users.size()}"
+              >
+                0
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Users List -->
+        <div class="card">
+          <div th:if="${users.isEmpty()}" class="alert alert-info">
+            <span class="alert-icon"></span>
+            Пользователи не найдены
+          </div>
+
+          <div th:if="${!users.isEmpty()}">
+            <!-- Mass Actions -->
+            <div class="search-section">
+              <form
+                method="post"
+                th:action="@{/users/delete-multiple}"
+                class="search-form"
+              >
+                <div style="display: flex; gap: 10px; align-items: center">
+                  <button
+                    type="submit"
+                    class="btn btn-danger"
+                    onclick="return confirm('Удалить выбранных пользователей?')"
+                  >
+                    Удалить выбранных
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-warning"
+                    onclick="selectAll()"
+                  >
+                    Выбрать все
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="clearSelection()"
+                  >
+                    Очистить выбор
+                  </button>
+                  <select name="action" class="btn btn-secondary">
+                    <option value="logic">Логическое удаление</option>
+                    <option value="physical">Физическое удаление</option>
+                  </select>
+                </div>
+              </form>
+            </div>
+
+            <!-- Users Grid -->
+            <div class="card-grid">
+              <div th:each="user : ${users}" class="card user-card">
+                <div class="user-header">
+                  <div class="user-info">
+                    <h3 th:text="${user.username}">Имя пользователя</h3>
+                    <div class="user-meta">
+                      <span class="badge badge-primary">Пользователь</span>
+                      <span
+                        th:if="${user.role != null}"
+                        class="badge badge-info"
+                        th:text="${user.role.roleName}"
+                        >Роль</span
+                      >
+                      <span
+                        th:if="${user.email != null && !user.email.isEmpty()}"
+                        class="badge badge-success"
+                        >Email</span
+                      >
+                    </div>
+                    <p
+                      th:if="${user.email != null && !user.email.isEmpty()}"
+                      class="user-email"
+                    >
+                      <strong>Email:</strong>
+                      <span th:text="${user.email}">email@example.com</span>
+                    </p>
+                  </div>
+                  <div class="user-actions">
+                    <input
+                      type="checkbox"
+                      th:name="ids"
+                      th:value="${user.id}"
+                      class="user-checkbox"
+                    />
+                  </div>
+                </div>
+
+                <div class="user-actions">
+                  <a
+                    th:href="@{'/users/edit/' + ${user.id}}"
+                    class="btn btn-primary btn-sm"
+                  >
+                    Редактировать
+                  </a>
+                  <form
+                    th:action="@{'/users/delete/' + ${user.id}}"
+                    method="post"
+                    style="display: inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-danger btn-sm"
+                      onclick="return confirm('Удалить пользователя?')"
+                    >
+                      Удалить
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${totalPages > 1}" class="pagination">
+              <a
+                th:if="${currentPage > 0}"
+                th:href="@{/users(page=${currentPage - 1}, query=${query})}"
+                class="btn btn-secondary"
+              >
+                Предыдущая
+              </a>
+
+              <span class="pagination-info">
+                Страница <span th:text="${currentPage + 1}"></span> из
+                <span th:text="${totalPages}"></span>
+              </span>
+
+              <a
+                th:if="${currentPage < totalPages - 1}"
+                th:href="@{/users(page=${currentPage + 1}, query=${query})}"
+                class="btn btn-secondary"
+              >
+                Следующая
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-content">
+          <p>&copy; 2025 TechStore. Все права защищены.</p>
+          <div class="footer-links">
+            <a th:href="@{/dashboard}" class="footer-link">Главная</a>
+            <a th:href="@{/products}" class="footer-link">Товары</a>
+            <a th:href="@{/categories}" class="footer-link">Категории</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      function selectAll() {
+        const checkboxes = document.querySelectorAll(".user-checkbox");
+        checkboxes.forEach((checkbox) => (checkbox.checked = true));
+      }
+
+      function clearSelection() {
+        const checkboxes = document.querySelectorAll(".user-checkbox");
+        checkboxes.forEach((checkbox) => (checkbox.checked = false));
+      }
+
+      // Обработка формы массового удаления
+      document
+        .querySelector('form[th\\:action="@{/users/delete-multiple}"]')
+        .addEventListener("submit", function (e) {
+          const checkedBoxes = document.querySelectorAll(
+            ".user-checkbox:checked"
+          );
+          if (checkedBoxes.length === 0) {
+            e.preventDefault();
+            alert("Выберите пользователей для удаления");
+            return;
+          }
+        });
+    </script>
+  </body>
+</html>

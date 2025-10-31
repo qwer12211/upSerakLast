@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.id != null ? 'Редактирование товара' : 'Добавление товара'} + ' - TechStore'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 th:text="${product.id != null ? 'Редактирование товара' : 'Добавление товара'}"></h1>
+
+            <!-- Сообщения об ошибке -->
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/products/save}" th:object="${product}" method="post">
+                <input type="hidden" th:field="*{id}" />
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="productName">Название товара *</label>
+                            <input type="text" id="productName" th:field="*{productName}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('productName')}" class="text-danger" th:errors="*{productName}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productDescription">Описание</label>
+                            <textarea id="productDescription" th:field="*{productDescription}" class="form-control" rows="4"></textarea>
+                            <div th:if="${#fields.hasErrors('productDescription')}" class="text-danger" th:errors="*{productDescription}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="price">Цена *</label>
+                            <input type="number" id="price" th:field="*{price}" class="form-control" step="0.01" min="0" required>
+                            <div th:if="${#fields.hasErrors('price')}" class="text-danger" th:errors="*{price}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="stockQuantity">Количество на складе *</label>
+                            <input type="number" id="stockQuantity" th:field="*{stockQuantity}" class="form-control" min="0" required>
+                            <div th:if="${#fields.hasErrors('stockQuantity')}" class="text-danger" th:errors="*{stockQuantity}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="productImageURL">URL изображения</label>
+                            <input type="url" id="productImageURL" th:field="*{productImageURL}" class="form-control">
+                            <div th:if="${#fields.hasErrors('productImageURL')}" class="text-danger" th:errors="*{productImageURL}"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="model">Модель</label>
+                            <input type="text" id="model" th:field="*{model}" class="form-control">
+                            <div th:if="${#fields.hasErrors('model')}" class="text-danger" th:errors="*{model}"></div>
+                        </div>
+
+                        
+
+                        <div class="form-group">
+                            <label for="categoryId">Категория *</label>
+                            <select id="categoryId" th:field="*{categoryId}" class="form-control" required>
+                                <option value="">Выберите категорию</option>
+                                <option th:each="category : ${categories}" 
+                                        th:value="${category.id}" 
+                                        th:text="${category.categoryName}"
+                                        th:selected="${product.categoryId != null and product.categoryId == category.id}"></option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('categoryId')}" class="text-danger" th:errors="*{categoryId}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="brandId">Бренд *</label>
+                            <select id="brandId" th:field="*{brandId}" class="form-control" required>
+                                <option value="">Выберите бренд</option>
+                                <option th:each="brand : ${brands}" 
+                                        th:value="${brand.id}" 
+                                        th:text="${brand.brandName}"
+                                        th:selected="${product.brandId != null and product.brandId == brand.id}"></option>
+                            </select>
+                            <div th:if="${#fields.hasErrors('brandId')}" class="text-danger" th:errors="*{brandId}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>
+                                <input type="checkbox" th:field="*{isActive}"> Товар активен
+                            </label>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${product.id != null ? 'Обновить' : 'Создать'}"></span>
+                    </button>
+                    <a th:href="@{/products}" class="btn btn-secondary" style="margin-left: 10px;">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

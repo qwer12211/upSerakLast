@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удалённые позиции корзины - Admin</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:30px;">
+            <h1>🗑️ Удалённые позиции корзины</h1>
+            <div>
+                <a th:href="@{/cart-items}" class="btn btn-secondary">← Назад</a>
+            </div>
+        </div>
+
+        <div th:if="${items != null and !items.empty}">
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Корзина</th>
+                        <th>Товар</th>
+                        <th>Кол-во</th>
+                        <th>Действия</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <tr th:each="it : ${items}">
+                        <td th:text="${it.id}"></td>
+                        <td th:text="${it.cart != null ? it.cart.id : '—'}"></td>
+                        <td th:text="${it.product != null ? it.product.productName : '—'}"></td>
+                        <td th:text="${it.quantity}"></td>
+                        <td>
+                            <form th:action="@{/cart-items/restore/{id}(id=${it.id})}" method="post" style="display:inline-block;">
+                                <button type="submit" class="btn btn-sm btn-outline-primary">Восстановить</button>
+                            </form>
+                        </td>
+                    </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div th:if="${items == null or items.empty}" class="text-center" style="padding:40px;color:#999;">
+            <h3>Удалённых записей нет</h3>
+        </div>
+    </div>
+</div>
+</body>
+</html>
+
+

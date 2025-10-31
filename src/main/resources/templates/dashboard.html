@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Панель управления - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-content">
+          <h1 class="logo">
+            <a th:href="@{/dashboard}" class="logo-link">TechStore</a>
+          </h1>
+          <div class="user-info" sec:authorize="isAuthenticated()">
+            <span class="welcome-text">
+              Добро пожаловать, <span th:text="${user?.username}"></span>!
+            </span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}" style="background: #e74c3c; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">ADMIN</span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''MANAGER'')')}" style="background: #3498db; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">MANAGER</span>
+            <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''USER'')')}" style="background: #27ae60; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">USER</span>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+              <button type="submit" class="btn btn-secondary btn-sm">
+                Выйти
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <nav class="navigation" sec:authorize="isAuthenticated()">
+        <div class="nav-links">
+          <a th:href="@{/dashboard}" class="nav-link">
+            <span class="nav-icon">Главная</span>
+          </a>
+          <a th:href="@{/products}" class="nav-link">
+            <span class="nav-icon">Товары</span>
+          </a>
+          <a th:href="@{/categories}" class="nav-link">
+            <span class="nav-icon">Категории</span>
+          </a>
+          <a th:href="@{/brands}" class="nav-link">
+            <span class="nav-icon">Бренды</span>
+          </a>
+          <a th:href="@{/orders}" class="nav-link">
+            <span class="nav-icon">Заказы</span>
+          </a>
+
+          <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/carts}" class="nav-link">
+            <span class="nav-icon">Корзины</span>
+          </a>
+          <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/cart-items}" class="nav-link">
+            <span class="nav-icon">Позиции корзин</span>
+          </a>
+          <a sec:authorize="hasAuthority('ADMIN')" th:href="@{/order-items}" class="nav-link">
+            <span class="nav-icon">Позиции заказов</span>
+          </a>
+
+          <div sec:authorize="hasAnyAuthority('MANAGER','ADMIN')">
+            <a th:href="@{/orders}" class="nav-link">
+              <span class="nav-icon">Управление заказами</span>
+            </a>
+          </div>
+
+          <div sec:authorize="hasAuthority('ADMIN')" class="admin-links">
+            <a th:href="@{/users}" class="nav-link">
+              <span class="nav-icon">Пользователи</span>
+            </a>
+            <a th:href="@{/roles}" class="nav-link">
+              <span class="nav-icon">Роли</span>
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <div class="card">
+          <h1>Добро пожаловать в TechStore!</h1>
+          <p style="font-size: 1.2rem; color: #7f8c8d; margin-bottom: 30px">
+            Интернет-магазин бытовой техники - выберите раздел из меню выше для работы с системой.
+          </p>
+        </div>
+
+        <div class="role-info">
+          <h3>
+            Ваша роль:
+            <span
+              th:text="${user?.role?.roleName}"
+              class="badge badge-primary"
+            ></span>
+          </h3>
+
+          <div th:if="${user?.role?.roleName == 'USER'}" class="role-description">
+            <h4> Обычный покупатель</h4>
+            <p>Можете просматривать товары и делать заказы.</p>
+            <div class="card-grid">
+              <div class="card">
+                <h5>Каталог</h5>
+                <p>Просмотр каталога товаров</p>
+                <a th:href="@{/catalog}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Корзина</h5>
+                <p>Ваши товары для покупки</p>
+                <a th:href="@{/cart}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Мои заказы</h5>
+                <p>Просмотр ваших заказов</p>
+                <a th:href="@{/my-orders}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+            </div>
+          </div>
+
+          <div
+            th:if="${user?.role?.roleName == 'MANAGER'}"
+            class="role-description"
+          >
+            <h4>Менеджер магазина</h4>
+            <p>Управление товарами, категориями, брендами и заказами. Полный доступ к каталогу товаров.</p>
+            <div class="card-grid">
+              <div class="card">
+                <h5>Товары</h5>
+                <p>Полное управление товарами</p>
+                <a th:href="@{/products}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Категории</h5>
+                <p>Управление категориями товаров</p>
+                <a th:href="@{/categories}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Бренды</h5>
+                <p>Управление брендами</p>
+                <a th:href="@{/brands}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Заказы</h5>
+                <p>Управление заказами клиентов</p>
+                <a th:href="@{/orders}" class="btn btn-success btn-sm"
+                  >Перейти</a
+                >
+              </div>
+            </div>
+          </div>
+
+          <div
+            th:if="${user?.role?.roleName == 'ADMIN'}"
+            class="role-description"
+          >
+            <h4>Администратор</h4>
+            <p>
+              Полный доступ ко всем функциям системы, включая управление
+              пользователями и аудит.
+            </p>
+            <div class="card-grid">
+              <div class="card">
+                <h5>Товары</h5>
+                <p>Полное управление товарами</p>
+                <a th:href="@{/products}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Категории</h5>
+                <p>Полное управление категориями</p>
+                <a th:href="@{/categories}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Бренды</h5>
+                <p>Полное управление брендами</p>
+                <a th:href="@{/brands}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Заказы</h5>
+                <p>Полное управление заказами</p>
+                <a th:href="@{/orders}" class="btn btn-primary btn-sm"
+                  >Перейти</a
+                >
+              </div>
+              <div class="card">
+                <h5>Корзины</h5>
+                <p>Администрирование корзин</p>
+                <a th:href="@{/carts}" class="btn btn-warning btn-sm">Перейти</a>
+              </div>
+              <div class="card">
+                <h5>Позиции корзин</h5>
+                <p>Администрирование позиций корзин</p>
+                <a th:href="@{/cart-items}" class="btn btn-warning btn-sm">Перейти</a>
+              </div>
+              <div class="card">
+                <h5>Позиции заказов</h5>
+                <p>Администрирование позиций заказов</p>
+                <a th:href="@{/order-items}" class="btn btn-warning btn-sm">Перейти</a>
+              </div>
+              <div class="card">
+                <h5>Пользователи</h5>
+                <p>Управление пользователями</p>
+                <a th:href="@{/users}" class="btn btn-danger btn-sm">Перейти</a>
+              </div>
+              <div class="card">
+                <h5>Роли</h5>
+                <p>Управление ролями</p>
+                <a th:href="@{/roles}" class="btn btn-danger btn-sm">Перейти</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-content">
+          <p>&copy; 2025 TechStore. Все права защищены.</p>
+          <div class="footer-links">
+            <a th:href="@{/dashboard}" class="footer-link">Главная</a>
+            <a th:href="@{/products}" class="footer-link">Товары</a>
+            <a th:href="@{/categories}" class="footer-link">Категории</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </body>
+</html>

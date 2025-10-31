@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${role.id != null ? 'Редактирование роли' : 'Добавление роли'} + ' - TechStore'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 th:text="${role.id != null ? '✏️ Редактирование роли' : '➕ Добавление роли'}"></h1>
+
+            <!-- Сообщения об ошибке -->
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/roles/save}" th:object="${role}" method="post">
+                <div class="form-group">
+                    <label for="roleName">Название роли *</label>
+                    <input type="text" id="roleName" th:field="*{roleName}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('roleName')}" class="text-danger" th:errors="*{roleName}"></div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${role.id != null ? 'Обновить' : 'Создать'}"></span>
+                    </button>
+                    <a th:href="@{/roles}" class="btn btn-secondary" style="margin-left: 10px;">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

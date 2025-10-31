@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Регистрация - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+  </head>
+  <body>
+    <div class="container">
+      <div class="auth-form">
+        <h2>Регистрация</h2>
+
+        <div th:if="${param.success}" class="success-message">
+          Регистрация успешна! Теперь вы можете войти в систему
+        </div>
+
+        <div th:if="${error}" class="error-message" th:text="${error}"></div>
+
+        <form th:action="@{/register}" th:object="${user}" method="post">
+          <div class="form-group">
+            <label for="username">Имя пользователя:</label>
+            <input type="text" id="username" th:field="*{username}" required />
+            <div
+              th:if="${#fields.hasErrors('username')}"
+              class="error-message"
+              th:errors="*{username}"
+            ></div>
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email:</label>
+            <input type="email" id="email" th:field="*{email}" required />
+            <div
+              th:if="${#fields.hasErrors('email')}"
+              class="error-message"
+              th:errors="*{email}"
+            ></div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Пароль:</label>
+            <input
+              type="password"
+              id="password"
+              th:field="*{passwordHash}"
+              required
+            />
+            <small class="form-text"
+              >Пароль должен содержать минимум 8 символов, включая заглавные и
+              строчные буквы, цифры и специальные символы</small
+            >
+            <div
+              th:if="${#fields.hasErrors('passwordHash')}"
+              class="error-message"
+              th:errors="*{passwordHash}"
+            ></div>
+          </div>
+
+          <div class="form-group">
+            <label for="confirmPassword">Подтвердите пароль:</label>
+            <input
+              type="password"
+              id="confirmPassword"
+              name="confirmPassword"
+              required
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary">
+              Зарегистрироваться
+            </button>
+            <a th:href="@{/login}" class="btn btn-secondary">Войти</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

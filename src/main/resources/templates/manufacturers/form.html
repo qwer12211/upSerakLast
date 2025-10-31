@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${manufacturer.id != null ? 'Редактирование производителя' : 'Добавление производителя'} + ' - TechStore'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 th:text="${manufacturer.id != null ? '✏️ Редактирование производителя' : '➕ Добавление производителя'}"></h1>
+
+            <!-- Сообщения об ошибке -->
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/manufacturers/save}" th:object="${manufacturer}" method="post">
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="manufacturerName">Название производителя *</label>
+                            <input type="text" id="manufacturerName" th:field="*{manufacturerName}" class="form-control" required>
+                            <div th:if="${#fields.hasErrors('manufacturerName')}" class="text-danger" th:errors="*{manufacturerName}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="manufacturerBio">Описание</label>
+                            <textarea id="manufacturerBio" th:field="*{manufacturerBio}" class="form-control" rows="4"></textarea>
+                            <div th:if="${#fields.hasErrors('manufacturerBio')}" class="text-danger" th:errors="*{manufacturerBio}"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label for="country">Страна</label>
+                            <input type="text" id="country" th:field="*{country}" class="form-control">
+                            <div th:if="${#fields.hasErrors('country')}" class="text-danger" th:errors="*{country}"></div>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="foundedYear">Год основания</label>
+                            <input type="number" id="foundedYear" th:field="*{foundedYear}" class="form-control" min="1800" max="2030">
+                            <div th:if="${#fields.hasErrors('foundedYear')}" class="text-danger" th:errors="*{foundedYear}"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${manufacturer.id != null ? 'Обновить' : 'Создать'}"></span>
+                    </button>
+                    <a th:href="@{/manufacturers}" class="btn btn-secondary" style="margin-left: 10px;">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

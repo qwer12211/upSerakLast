@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${category.id != null ? 'Редактирование категории' : 'Добавление категории'} + ' - TechStore'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 th:text="${category.id != null ? 'Редактирование категории' : 'Добавление категории'}"></h1>
+
+            <!-- Сообщения об ошибке -->
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/categories/save}" th:object="${category}" method="post">
+                <div class="form-group">
+                    <label for="categoryName">Название категории *</label>
+                    <input type="text" id="categoryName" th:field="*{categoryName}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('categoryName')}" class="text-danger" th:errors="*{categoryName}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="categoryDescription">Описание</label>
+                    <textarea id="categoryDescription" th:field="*{categoryDescription}" class="form-control" rows="4"></textarea>
+                    <div th:if="${#fields.hasErrors('categoryDescription')}" class="text-danger" th:errors="*{categoryDescription}"></div>
+                </div>
+
+                
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${category.id != null ? 'Обновить' : 'Создать'}"></span>
+                    </button>
+                    <a th:href="@{/categories}" class="btn btn-secondary" style="margin-left: 10px;">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Вход в систему - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <div class="auth-form">
+        <h2>Вход в систему</h2>
+
+        <div th:if="${param.error}" class="alert alert-error">
+          <span class="alert-icon"></span>
+          <span>Неверное имя пользователя или пароль</span>
+        </div>
+
+        <div th:if="${param.logout}" class="alert alert-success">
+          <span class="alert-icon"></span>
+          <span>Вы успешно вышли из системы</span>
+        </div>
+
+        <div th:if="${param.expired}" class="alert alert-error">
+          <span class="alert-icon"></span>
+          <span>Сессия истекла. Пожалуйста, войдите снова</span>
+        </div>
+
+        <div th:if="${error}" class="alert alert-error">
+          <span class="alert-icon"></span>
+          <span th:text="${error}"></span>
+        </div>
+
+        <form th:action="@{/login}" method="post">
+          <div class="form-group">
+            <label for="username">Имя пользователя:</label>
+            <input
+              type="text"
+              id="username"
+              name="username"
+              required
+              placeholder="Введите имя пользователя"
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Пароль:</label>
+            <input
+              type="password"
+              id="password"
+              name="password"
+              required
+              placeholder="Введите пароль"
+            />
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary btn-lg">
+              Войти
+            </button>
+            <a th:href="@{/register}" class="btn btn-secondary btn-lg">
+              Регистрация
+            </a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </body>
+</html>

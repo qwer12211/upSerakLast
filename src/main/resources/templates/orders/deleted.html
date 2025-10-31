@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удалённые заказы - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🗑️ Удалённые заказы</h1>
+
+            <!-- Сообщения об успехе/ошибке -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div th:if="${orders != null and !orders.empty}">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Номер заказа</th>
+                                <th>Клиент</th>
+                                <th>Сумма</th>
+                                <th>Статус</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="order : ${orders}">
+                                <td th:text="${order.id}"></td>
+                                <td th:text="${order.orderNumber}"></td>
+                                <td th:text="${order.customerName}"></td>
+                                <td th:text="${#numbers.formatDecimal(order.totalAmount, 0, 'COMMA', 2, 'POINT')} + ' ₽'"></td>
+                                <td>
+                                    <span th:switch="${order.orderStatus}" style="padding: 4px 8px; border-radius: 4px; font-size: 0.8rem;">
+                                        <span th:case="PENDING" style="background: #f39c12; color: white;">В ожидании</span>
+                                        <span th:case="CONFIRMED" style="background: #3498db; color: white;">Подтвержден</span>
+                                        <span th:case="PROCESSING" style="background: #9b59b6; color: white;">В обработке</span>
+                                        <span th:case="SHIPPED" style="background: #e67e22; color: white;">Отправлен</span>
+                                        <span th:case="DELIVERED" style="background: #27ae60; color: white;">Доставлен</span>
+                                        <span th:case="CANCELLED" style="background: #e74c3c; color: white;">Отменен</span>
+                                        <span th:case="RETURNED" style="background: #95a5a6; color: white;">Возвращен</span>
+                                    </span>
+                                </td>
+                                <td th:text="${#temporals.format(order.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                                <td>
+                                    <form th:action="@{/orders/restore/{id}(id=${order.id})}" method="post" style="display: inline-block;">
+                                        <button type="submit" class="btn btn-sm btn-success">Восстановить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${orders == null or orders.empty}" class="text-center" style="padding: 40px; color: #999;">
+                <h3>Удалённые заказы не найдены</h3>
+                <p>Все заказы активны</p>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <a th:href="@{/orders}" class="btn btn-primary">← К списку заказов</a>
+                <a th:href="@{/}" class="btn btn-secondary">← На главную</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

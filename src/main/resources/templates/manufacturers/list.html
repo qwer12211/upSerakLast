@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html
+  lang="ru"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Производители - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-content">
+          <h1 class="logo">
+            <a th:href="@{/dashboard}" class="logo-link">🏠 TechStore</a>
+          </h1>
+          <div class="user-info" sec:authorize="isAuthenticated()">
+            <span class="welcome-text">
+              Добро пожаловать, <span th:text="${user?.username}"></span>!
+            </span>
+            <span class="role-badge" th:text="${user?.role?.roleName}"></span>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+              <button type="submit" class="btn btn-secondary btn-sm">
+                Выйти
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navigation -->
+      <nav class="navigation" sec:authorize="isAuthenticated()">
+        <div class="nav-links">
+          <a th:href="@{/dashboard}" class="nav-link">
+            <span class="nav-icon">🏠</span> Главная
+          </a>
+          <a th:href="@{/manufacturers}" class="nav-link">
+            <span class="nav-icon">🏭</span> Производители
+          </a>
+          <a th:href="@{/types}" class="nav-link">
+            <span class="nav-icon">🔧</span> Типы техники
+          </a>
+          <a th:href="@{/specifications}" class="nav-link">
+            <span class="nav-icon">📋</span> Характеристики
+          </a>
+          <a th:href="@{/appliances}" class="nav-link">
+            <span class="nav-icon">🏠</span> Бытовая техника
+          </a>
+
+          <div sec:authorize="hasAnyAuthority('PREMIUM','ADMIN')">
+            <a th:href="@{/collections}" class="nav-link">
+              <span class="nav-icon">📦</span> Коллекции
+            </a>
+          </div>
+
+          <div sec:authorize="hasAuthority('ADMIN')" class="admin-links">
+            <a th:href="@{/users}" class="nav-link">
+              <span class="nav-icon">👥</span> Пользователи
+            </a>
+            <a th:href="@{/roles}" class="nav-link">
+              <span class="nav-icon">🔐</span> Роли
+            </a>
+            <a th:href="@{/audit}" class="nav-link">
+              <span class="nav-icon">📊</span> Аудит
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header Section -->
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 30px;
+            "
+          >
+            <h1>🏭 Производители техники</h1>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap">
+              <a th:href="@{/manufacturers/create}" class="btn btn-primary">
+                <span>➕</span> Создать производителя
+              </a>
+              <a th:href="@{/manufacturers/deleted}" class="btn btn-warning">
+                <span>🗑️</span> Удаленные производители
+              </a>
+              <a th:href="@{/dashboard}" class="btn btn-secondary"
+                >🏠 Дашборд</a
+              >
+              <a th:href="@{/manufacturers}" class="btn btn-secondary">🔄 Обновить</a>
+            </div>
+          </div>
+
+          <!-- Search Section -->
+          <div class="search-section">
+            <form th:action="@{/manufacturers}" method="get" class="search-form">
+              <input
+                type="text"
+                name="query"
+                th:value="${query}"
+                placeholder="🔍 Поиск производителей..."
+                class="search-input"
+              />
+              <input
+                type="text"
+                name="startsWith"
+                th:value="${startsWith}"
+                placeholder="🔤 Начинается с буквы..."
+                class="search-input"
+              />
+              <button type="submit" class="btn btn-primary">Поиск</button>
+              <a th:href="@{/manufacturers}" class="btn btn-secondary">Очистить</a>
+            </form>
+          </div>
+
+          <!-- Statistics -->
+          <div
+            class="card-grid"
+            style="
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              margin-bottom: 30px;
+            "
+          >
+            <div class="card">
+              <h3>📊 Всего артистов</h3>
+              <p class="stat-number" th:text="${artists.size()}">0</p>
+            </div>
+            <div class="card">
+              <h3>🔍 Найдено</h3>
+              <p
+                class="stat-number"
+                th:text="${query != null && !query.isEmpty()} ? ${artists.size()} : ${artists.size()}"
+              >
+                0
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Artists List -->
+        <div class="card">
+          <div th:if="${artists.isEmpty()}" class="alert alert-info">
+            <span class="alert-icon">ℹ️</span>
+            Артисты не найдены
+          </div>
+
+          <div th:if="${!artists.isEmpty()}">
+            <!-- Mass Actions -->
+            <div class="search-section">
+              <form
+                method="post"
+                th:action="@{/artists/delete-multiple}"
+                class="search-form"
+              >
+                <div style="display: flex; gap: 10px; align-items: center">
+                  <button
+                    type="submit"
+                    class="btn btn-danger"
+                    onclick="return confirm('Удалить выбранных артистов?')"
+                  >
+                    <span>🗑️</span> Удалить выбранных
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-warning"
+                    onclick="selectAll()"
+                  >
+                    <span>☑️</span> Выбрать все
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="clearSelection()"
+                  >
+                    <span>☐</span> Очистить выбор
+                  </button>
+                  <select name="action" class="btn btn-secondary">
+                    <option value="logic">Логическое удаление</option>
+                    <option value="physical">Физическое удаление</option>
+                  </select>
+                </div>
+              </form>
+            </div>
+
+            <!-- Artists Grid -->
+            <div class="card-grid">
+              <div th:each="artist : ${artists}" class="card artist-card">
+                <div class="artist-header">
+                  <div class="artist-info">
+                    <h3 th:text="${artist.artistName}">Имя артиста</h3>
+                    <div class="artist-meta">
+                      <span class="badge badge-primary">👤 Артист</span>
+                      <span
+                        th:if="${artist.artistBio != null && !artist.artistBio.isEmpty()}"
+                        class="badge badge-info"
+                        >📝 Биография</span
+                      >
+                      <span
+                        th:if="${artist.artistImageURL != null && !artist.artistImageURL.isEmpty()}"
+                        class="badge badge-success"
+                        >🖼️ Фото</span
+                      >
+                    </div>
+                    <p
+                      th:if="${artist.artistBio != null && !artist.artistBio.isEmpty()}"
+                      th:text="${#strings.abbreviate(artist.artistBio, 100)}"
+                      class="artist-bio"
+                    >
+                      Биография артиста
+                    </p>
+                  </div>
+                  <div class="artist-actions">
+                    <input
+                      type="checkbox"
+                      th:name="ids"
+                      th:value="${artist.id}"
+                      class="artist-checkbox"
+                    />
+                  </div>
+                </div>
+
+                <div class="artist-actions">
+                  <a
+                    th:href="@{'/artists/edit/' + ${artist.id}}"
+                    class="btn btn-primary btn-sm"
+                  >
+                    <span>✏️</span> Редактировать
+                  </a>
+                  <form
+                    th:action="@{'/artists/delete/' + ${artist.id}}"
+                    method="post"
+                    style="display: inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-danger btn-sm"
+                      onclick="return confirm('Удалить артиста?')"
+                    >
+                      <span>🗑️</span> Удалить
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${totalPages > 1}" class="pagination">
+              <a
+                th:if="${currentPage > 0}"
+                th:href="@{/artists(page=${currentPage - 1}, query=${query}, startsWith=${startsWith})}"
+                class="btn btn-secondary"
+              >
+                <span>←</span> Предыдущая
+              </a>
+
+              <span class="pagination-info">
+                Страница <span th:text="${currentPage + 1}"></span> из
+                <span th:text="${totalPages}"></span>
+              </span>
+
+              <a
+                th:if="${currentPage < totalPages - 1}"
+                th:href="@{/artists(page=${currentPage + 1}, query=${query}, startsWith=${startsWith})}"
+                class="btn btn-secondary"
+              >
+                Следующая <span>→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-content">
+          <p>&copy; 2025 TechStore. Все права защищены.</p>
+          <div class="footer-links">
+            <a th:href="@{/dashboard}" class="footer-link">Главная</a>
+            <a th:href="@{/products}" class="footer-link">Товары</a>
+            <a th:href="@{/categories}" class="footer-link">Категории</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      function selectAll() {
+        const checkboxes = document.querySelectorAll(".artist-checkbox");
+        checkboxes.forEach((checkbox) => (checkbox.checked = true));
+      }
+
+      function clearSelection() {
+        const checkboxes = document.querySelectorAll(".artist-checkbox");
+        checkboxes.forEach((checkbox) => (checkbox.checked = false));
+      }
+
+      // Обработка формы массового удаления
+      document
+        .querySelector('form[th\\:action="@{/artists/delete-multiple}"]')
+        .addEventListener("submit", function (e) {
+          const checkedBoxes = document.querySelectorAll(
+            ".artist-checkbox:checked"
+          );
+          if (checkedBoxes.length === 0) {
+            e.preventDefault();
+            alert("Выберите артистов для удаления");
+            return;
+          }
+        });
+    </script>
+  </body>
+</html>

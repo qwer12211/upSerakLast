@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удалённая техника - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1>🗑️ Удалённая техника</h1>
+
+            <!-- Сообщения об успехе/ошибке -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div th:if="${appliances != null and !appliances.empty}">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Название</th>
+                                <th>Производитель</th>
+                                <th>Модель</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="appliance : ${appliances}">
+                                <td th:text="${appliance.id}"></td>
+                                <td th:text="${appliance.productName}"></td>
+                                <td th:text="${appliance.brand?.brandName}"></td>
+                                <td th:text="${appliance.model}"></td>
+                                <td th:text="${#temporals.format(appliance.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                                <td>
+                                    <form th:action="@{/appliances/restore/{id}(id=${appliance.id})}" method="post" style="display: inline-block;">
+                                        <button type="submit" class="btn btn-sm btn-success">Восстановить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${appliances == null or appliances.empty}" class="text-center" style="padding: 40px; color: #999;">
+                <h3>Удалённая техника не найдена</h3>
+                <p>Вся техника активна</p>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <a th:href="@{/appliances}" class="btn btn-primary">← К списку техники</a>
+                <a th:href="@{/}" class="btn btn-secondary">← На главную</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

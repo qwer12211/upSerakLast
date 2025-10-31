@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${type.id != null ? 'Редактирование типа техники' : 'Добавление типа техники'} + ' - TechStore'"></title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <h1 th:text="${type.id != null ? '✏️ Редактирование типа техники' : '➕ Добавление типа техники'}"></h1>
+
+            <!-- Сообщения об ошибке -->
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <form th:action="@{/types/save}" th:object="${type}" method="post">
+                <div class="form-group">
+                    <label for="typeName">Название типа техники *</label>
+                    <input type="text" id="typeName" th:field="*{typeName}" class="form-control" required>
+                    <div th:if="${#fields.hasErrors('typeName')}" class="text-danger" th:errors="*{typeName}"></div>
+                </div>
+
+                <div class="form-group">
+                    <label for="typeDescription">Описание</label>
+                    <textarea id="typeDescription" th:field="*{typeDescription}" class="form-control" rows="4"></textarea>
+                    <div th:if="${#fields.hasErrors('typeDescription')}" class="text-danger" th:errors="*{typeDescription}"></div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <button type="submit" class="btn btn-primary">
+                        <span th:text="${type.id != null ? 'Обновить' : 'Создать'}"></span>
+                    </button>
+                    <a th:href="@{/types}" class="btn btn-secondary" style="margin-left: 10px;">Отмена</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</body>
+</html>

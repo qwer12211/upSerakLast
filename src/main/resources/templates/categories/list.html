@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Категории - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h1>🏷️ Категории товаров</h1>
+                <!-- Кнопка добавления только для менеджеров и админов -->
+                <a th:if="${#authorization.expression('hasAuthority(''MANAGER'') or hasAuthority(''ADMIN'')')}" 
+                   th:href="@{/categories/form}" class="btn btn-primary">+ Добавить категорию</a>
+            </div>
+
+            <!-- Сообщения об успехе/ошибке -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div th:if="${categories != null and !categories.empty}">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Название</th>
+                                <th>Описание</th>
+                                
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="category : ${categories}">
+                                <td th:text="${category.id}"></td>
+                                <td th:text="${category.categoryName}"></td>
+                                <td th:text="${category.categoryDescription}"></td>
+                                
+                                <td th:text="${#temporals.format(category.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                                <td>
+                                    <!-- Кнопки управления только для менеджеров и админов -->
+                                    <div th:if="${#authorization.expression('hasAuthority(''MANAGER'') or hasAuthority(''ADMIN'')')}">
+                                        <a th:href="@{/categories/form/{id}(id=${category.id})}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+                                        <form th:action="@{/categories/delete/{id}(id=${category.id})}" method="post" style="display: inline-block; margin-left: 5px;">
+                                            <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                    onclick="return confirm('Вы уверены, что хотите удалить эту категорию?')">Удалить</button>
+                                        </form>
+                                    </div>
+                                    <!-- Для обычных пользователей показываем только просмотр -->
+                                    <div th:unless="${#authorization.expression('hasAuthority(''MANAGER'') or hasAuthority(''ADMIN'')')}">
+                                        <span style="color: #999;">Только просмотр</span>
+                                    </div>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${categories == null or categories.empty}" class="text-center" style="padding: 40px; color: #999;">
+                <h3>Категории не найдены</h3>
+                <p>Категории товаров пока не добавлены</p>
+                <!-- Кнопка добавления только для менеджеров и админов -->
+                <a th:if="${#authorization.expression('hasAuthority(''MANAGER'') or hasAuthority(''ADMIN'')')}" 
+                   th:href="@{/categories/form}" class="btn btn-primary">Добавить категорию</a>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <!-- Кнопка удаленных категорий только для менеджеров и админов -->
+                <a th:if="${#authorization.expression('hasAuthority(''MANAGER'') or hasAuthority(''ADMIN'')')}" 
+                   th:href="@{/categories/deleted}" class="btn btn-warning">🗑️ Удалённые категории</a>
+                <a th:href="@{/}" class="btn btn-secondary">← Назад на главную</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

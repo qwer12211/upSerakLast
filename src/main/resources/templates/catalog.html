@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Каталог товаров - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="container">
+    <!-- Header -->
+    <header class="header">
+        <div class="header-content">
+            <h1 class="logo">
+                <a th:href="@{/}" class="logo-link"> TechStore</a>
+            </h1>
+            <div class="user-info" sec:authorize="isAuthenticated()">
+                    <span class="welcome-text">
+                        Добро пожаловать, <span th:text="${user?.username}"></span>!
+                    </span>
+                <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}" style="background: #e74c3c; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">ADMIN</span>
+                <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''MANAGER'')')}" style="background: #3498db; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">MANAGER</span>
+                <span class="role-badge" th:if="${#authorization.expression('hasAuthority(''USER'')')}" style="background: #27ae60; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">USER</span>
+                <form th:action="@{/logout}" method="post" class="logout-form">
+                    <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
+                </form>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation -->
+    <nav class="navigation" sec:authorize="isAuthenticated()">
+        <div class="nav-links">
+            <a th:href="@{/}" class="nav-link">
+                <span class="nav-icon"></span> Главная
+            </a>
+            <a th:href="@{/catalog}" class="nav-link active">
+                <span class="nav-icon"></span> Каталог
+            </a>
+            <a th:href="@{/cart}" class="nav-link">
+                <span class="nav-icon"></span> Корзина
+            </a>
+            <a th:href="@{/orders}" class="nav-link">
+                <span class="nav-icon"></span> Мои заказы
+            </a>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="card">
+            <h1>Каталог бытовой техники</h1>
+
+            <!-- Фильтры -->
+            <div class="filters" style="margin-bottom: 30px; padding: 20px; background: #f8f9fa; border-radius: 8px;">
+                <form th:action="@{/catalog}" method="get">
+                    <div style="display: flex; gap: 15px; flex-wrap: wrap; align-items: end;">
+                        <div>
+                            <label>Категория:</label>
+                            <select name="categoryId" class="form-control">
+                                <option value="">Все категории</option>
+                                <option th:each="category : ${categories}"
+                                        th:value="${category.id}"
+                                        th:text="${category.categoryName}"
+                                        th:selected="${category.id == selectedCategoryId}"></option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Бренд:</label>
+                            <select name="brandId" class="form-control">
+                                <option value="">Все бренды</option>
+                                <option th:each="brand : ${brands}"
+                                        th:value="${brand.id}"
+                                        th:text="${brand.brandName}"
+                                        th:selected="${brand.id == selectedBrandId}"></option>
+                            </select>
+                        </div>
+                        <div>
+                            <label>Цена от:</label>
+                            <input type="number" name="minPrice" th:value="${minPrice}" class="form-control" placeholder="0">
+                        </div>
+                        <div>
+                            <label>Цена до:</label>
+                            <input type="number" name="maxPrice" th:value="${maxPrice}" class="form-control" placeholder="100000">
+                        </div>
+                        <div>
+                            <button type="submit" class="btn btn-primary">Применить фильтры</button>
+                            <a th:href="@{/catalog}" class="btn btn-secondary">Сбросить</a>
+                        </div>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Список товаров -->
+            <div th:if="${products != null and !products.empty}">
+                <div class="product-grid" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px;">
+                    <div th:each="product : ${products}" class="product-card" style="border: 1px solid #ddd; border-radius: 8px; padding: 15px; background: white;">
+                        <img th:if="${product.productImageURL}"
+                             th:src="${product.productImageURL}"
+                             th:alt="${product.productName}"
+                             style="width: 100%; height: 200px; object-fit: cover; border-radius: 4px; margin-bottom: 15px;">
+                        <div th:unless="${product.productImageURL}"
+                             style="width: 100%; height: 200px; background: #f0f0f0; border-radius: 4px; margin-bottom: 15px; display: flex; align-items: center; justify-content: center; color: #999;">
+                            Нет изображения
+                        </div>
+
+                        <h3 th:text="${product.productName}" style="margin: 0 0 10px 0; font-size: 1.1rem;"></h3>
+                        <p th:text="${product.productDescription}" style="color: #666; font-size: 0.9rem; margin-bottom: 10px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;"></p>
+                        <div style="margin-bottom: 12px;">
+                                <span style="font-size: 1.2rem; font-weight: bold; color: #e74c3c;">
+                                    <span th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT')}"></span> ₽
+                                </span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <span th:text="${product.brandName}" style="color: #e74c3c; font-weight: bold;">Без бренда</span>
+                        </div>
+                        <div style="margin-bottom: 10px;">
+                            <span style="color: #666; font-size: 0.9rem;">Категория: </span>
+                            <span th:text="${product.categoryName}" style="color: #3498db;">Без категории</span>
+                        </div>
+
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px;">
+                            <span th:if="${product.stockQuantity > 0}" style="color: #27ae60; font-size: 0.9rem; background: #d5f4e6; padding: 4px 8px; border-radius: 4px;">В наличии</span>
+                            <span th:if="${product.stockQuantity == 0}" style="color: #e74c3c; font-size: 0.9rem; background: #fadbd8; padding: 4px 8px; border-radius: 4px;">Нет в наличии</span>
+                        </div>
+
+                        <div style="display: flex; gap: 10px;">
+                            <a th:href="@{'/products/' + ${product.id}}" class="btn btn-primary" style="flex: 1;">Подробнее</a>
+                            <button th:if="${product.stockQuantity > 0}" class="btn btn-success" style="flex: 1;">В корзину</button>
+                            <button th:if="${product.stockQuantity == 0}" class="btn btn-secondary" style="flex: 1;" disabled>Нет в наличии</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div th:if="${products == null or products.empty}" class="text-center" style="padding: 40px; color: #999;">
+                <h3>Товары не найдены</h3>
+                <p>Попробуйте изменить параметры поиска</p>
+            </div>
+        </div>
+    </main>
+</div>
+</body>
+</html>

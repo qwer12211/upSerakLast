@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TechStore - Интернет-магазин бытовой техники</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+          <div class="header-content">
+              <h1 class="logo">
+                  <a th:href="@{/}" class="logo-link">TechStore</a>
+              </h1>
+              <div class="user-info" sec:authorize="isAuthenticated()">
+                  <span class="welcome-text">
+                      Добро пожаловать, <span th:text="${#authentication.name}"></span>!
+                  </span>
+                  <span class="role-badge" 
+                        th:if="${#authorization.expression('hasAuthority(''ADMIN'')')}"
+                        style="background: #e74c3c; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">ADMIN</span>
+                  <span class="role-badge" 
+                        th:if="${#authorization.expression('hasAuthority(''MANAGER'')')}" 
+                        style="background: #3498db; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">MANAGER</span>
+                  <span class="role-badge" 
+                        th:if="${#authorization.expression('hasAuthority(''USER'')')}" 
+                        style="background: #27ae60; color: white; border-radius: 5px; margin-left: 10px; padding: 2px 8px;">USER</span>
+                  <form th:action="@{/logout}" method="post" class="logout-form">
+                      <button type="submit" class="btn btn-secondary btn-sm">Выйти</button>
+                  </form>
+              </div>
+          </div>
+      </header>
+
+      <!-- Navigation -->
+      <nav class="navigation" sec:authorize="isAuthenticated()">
+          <div class="nav-links">
+              <a th:href="@{/}" class="nav-link active">Главная</a>
+              <a th:href="@{/catalog}" class="nav-link">Каталог</a>
+              <a th:href="@{/cart}" class="nav-link">Корзина</a>
+              <a th:href="@{/orders}" class="nav-link">Мои заказы</a>
+          </div>
+      </nav>
+
+      <div class="card">
+        <!-- Популярные товары -->
+        <div th:if="${featuredProducts != null and !featuredProducts.empty}">
+          <h2 class="text-center" style="margin-bottom: 30px">Популярные товары</h2>
+          <div class="product-grid">
+            <div th:each="product : ${featuredProducts}" class="product-card">
+              <img th:src="${product.productImageURL}" th:alt="${product.productName}" 
+                   style="width: 100%; height: 200px; object-fit: cover; border-radius: 8px; margin-bottom: 15px;">
+              <h4 th:text="${product.productName}"></h4>
+              <p th:text="${product.productDescription}" style="color: #666; font-size: 0.9rem; margin-bottom: 10px;"></p>
+              <div style="display: flex; justify-content: space-between; align-items: center;">
+                <span style="font-size: 1.2rem; font-weight: bold; color: #e74c3c;" 
+                      th:text="${#numbers.formatDecimal(product.price, 0, 'COMMA', 2, 'POINT')} + ' ₽'"></span>
+                <span th:if="${product.stockQuantity > 0}" style="color: #27ae60; font-size: 0.9rem;">В наличии</span>
+                <span th:if="${product.stockQuantity == 0}" style="color: #e74c3c; font-size: 0.9rem;">Нет в наличии</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Кнопки входа/регистрации для неавторизованных пользователей -->
+        <div th:unless="${#authorization.expression('isAuthenticated()')}" class="text-center" style="margin: 40px 0;">
+          <h2>Войдите в систему для доступа к полному функционалу</h2>
+          <div style="display: flex; gap: 20px; justify-content: center; margin-top: 20px;">
+            <a th:href="@{/auth/login}" class="btn btn-primary btn-lg">Войти</a>
+            <a th:href="@{/auth/register}" class="btn btn-success btn-lg">Регистрация</a>
+          </div>
+        </div>
+
+        <!-- Навигация для авторизованных пользователей -->
+        <div th:if="${#authorization.expression('isAuthenticated()')}" class="card-grid">
+          <div class="card">
+            <h3>Каталог товаров</h3>
+            <p>Просмотр и поиск бытовой техники</p>
+            <a th:href="@{/catalog}" class="btn btn-primary">Перейти</a>
+          </div>
+
+          <div class="card">
+            <h3>Корзина</h3>
+            <p>Ваши товары для покупки</p>
+            <a th:href="@{/cart}" class="btn btn-primary">Перейти</a>
+          </div>
+
+          <div class="card">
+            <h3>Мои заказы</h3>
+            <p>История и статус ваших заказов</p>
+            <a th:href="@{/my-orders}" class="btn btn-primary">Перейти</a>
+          </div>
+
+          <!-- Категории и бренды только для менеджеров и админов -->
+          <div th:if="${#authorization.expression('hasAuthority(''MANAGER'') or hasAuthority(''ADMIN'')')}" class="card">
+            <h3>Категории</h3>
+            <p>Просмотр категорий товаров</p>
+            <a th:href="@{/categories}" class="btn btn-secondary">Перейти</a>
+          </div>
+
+          <div th:if="${#authorization.expression('hasAuthority(''MANAGER'') or hasAuthority(''ADMIN'')')}" class="card">
+            <h3>Бренды</h3>
+            <p>Просмотр брендов производителей</p>
+            <a th:href="@{/brands}" class="btn btn-secondary">Перейти</a>
+          </div>
+        </div>
+
+        
+        <!-- Функции менеджера только для MANAGER, но не для USER -->
+        <div th:if="${#authorization.expression('hasAuthority(''MANAGER'') and !hasAuthority(''ADMIN'')')}"
+          class="card"
+          style="
+            margin-top: 30px;
+            background: rgba(52, 152, 219, 0.1);
+            border-left: 4px solid #3498db;
+          "
+        >
+          <h3>Функции менеджера</h3>
+          <p>Управление товарами, заказами и каталогом</p>
+
+          <div class="card-grid" style="margin-top: 20px">
+            <a th:href="@{/products}" class="btn btn-primary">
+              Управление товарами
+            </a>
+            <a th:href="@{/categories}" class="btn btn-primary">
+              Управление категориями
+            </a>
+            <a th:href="@{/brands}" class="btn btn-primary">
+              Управление брендами
+            </a>
+            <a th:href="@{/orders}" class="btn btn-success">
+              Управление заказами
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </body>
+</html>

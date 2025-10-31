@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html
+  lang="ru"
+  xmlns:th="http://www.thymeleaf.org"
+  xmlns:sec="http://www.thymeleaf.org/extras/springsecurity6"
+>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Роли - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <!-- Header -->
+      <header class="header">
+        <div class="header-content">
+          <h1 class="logo">
+            <a th:href="@{/dashboard}" class="logo-link">🏠 TechStore</a>
+          </h1>
+          <div class="user-info" sec:authorize="isAuthenticated()">
+            <span class="welcome-text">
+              Добро пожаловать, <span th:text="${user?.username}"></span>!
+            </span>
+            <span class="role-badge" th:text="${user?.role?.roleName}"></span>
+            <form th:action="@{/logout}" method="post" class="logout-form">
+              <button type="submit" class="btn btn-secondary btn-sm">
+                Выйти
+              </button>
+            </form>
+          </div>
+        </div>
+      </header>
+
+      <!-- Navigation -->
+      <nav class="navigation" sec:authorize="isAuthenticated()">
+        <div class="nav-links">
+          <a th:href="@{/dashboard}" class="nav-link">
+            <span class="nav-icon"></span> Главная
+          </a>
+          <a th:href="@{/products}" class="nav-link">
+            <span class="nav-icon"></span> Товары
+          </a>
+          <a th:href="@{/categories}" class="nav-link">
+            <span class="nav-icon"></span> Категории
+          </a>
+          <a th:href="@{/brands}" class="nav-link">
+            <span class="nav-icon"></span> Бренды
+          </a>
+          <a th:href="@{/orders}" class="nav-link">
+            <span class="nav-icon"></span> Заказы
+          </a>
+
+          <div sec:authorize="hasAnyAuthority('MANAGER','ADMIN')">
+            <a th:href="@{/orders}" class="nav-link">
+              <span class="nav-icon"></span> Управление заказами
+            </a>
+          </div>
+
+          <div sec:authorize="hasAuthority('ADMIN')" class="admin-links">
+            <a th:href="@{/users}" class="nav-link">
+              <span class="nav-icon"></span> Пользователи
+            </a>
+            <a th:href="@{/roles}" class="nav-link">
+              <span class="nav-icon"></span> Роли
+            </a>
+            <a th:href="@{/audit}" class="nav-link">
+              <span class="nav-icon"></span> Аудит
+            </a>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Main Content -->
+      <main class="main-content">
+        <!-- Header Section -->
+        <div class="card">
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              margin-bottom: 30px;
+            "
+          >
+            <h1>Роли TechStore</h1>
+            <div style="display: flex; gap: 15px; flex-wrap: wrap">
+              <a th:href="@{/roles/create}" class="btn btn-primary">
+                <span></span> Создать роль
+              </a>
+              <a th:href="@{/roles/deleted}" class="btn btn-warning">
+                <span></span> Удаленные роли
+              </a>
+              <a th:href="@{/dashboard}" class="btn btn-secondary"
+                >Дашборд</a
+              >
+              <a th:href="@{/roles}" class="btn btn-secondary">Обновить</a>
+            </div>
+          </div>
+
+          <!-- Search Section -->
+          <div class="search-section">
+            <form th:action="@{/roles}" method="get" class="search-form">
+              <input
+                type="text"
+                name="query"
+                th:value="${query}"
+                placeholder="Поиск ролей."
+                class="search-input"
+              />
+              <button type="submit" class="btn btn-primary">Поиск</button>
+              <a th:href="@{/roles}" class="btn btn-secondary">Очистить</a>
+            </form>
+          </div>
+
+          <!-- Statistics -->
+          <div
+            class="card-grid"
+            style="
+              grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+              margin-bottom: 30px;
+            "
+          >
+            <div class="card">
+              <h3>Всего ролей</h3>
+              <p class="stat-number" th:text="${roles.size()}">0</p>
+            </div>
+            <div class="card">
+              <h3>Найдено</h3>
+              <p
+                class="stat-number"
+                th:text="${query != null && !query.isEmpty()} ? ${roles.size()} : ${roles.size()}"
+              >
+                0
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Roles List -->
+        <div class="card">
+          <div th:if="${roles.isEmpty()}" class="alert alert-info">
+            <span class="alert-icon">ℹ</span>
+            Роли не найдены
+          </div>
+
+          <div th:if="${!roles.isEmpty()}">
+            <!-- Mass Actions -->
+            <div class="search-section">
+              <form
+                method="post"
+                th:action="@{/roles/delete-multiple}"
+                class="search-form"
+              >
+                <div style="display: flex; gap: 10px; align-items: center">
+                  <button
+                    type="submit"
+                    class="btn btn-danger"
+                    onclick="return confirm('Удалить выбранные роли?')"
+                  >
+                    <span></span> Удалить выбранные
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-warning"
+                    onclick="selectAll()"
+                  >
+                    <span></span> Выбрать все
+                  </button>
+                  <button
+                    type="button"
+                    class="btn btn-secondary"
+                    onclick="clearSelection()"
+                  >
+                    <span>☐</span> Очистить выбор
+                  </button>
+                  <select name="action" class="btn btn-secondary">
+                    <option value="logic">Логическое удаление</option>
+                    <option value="physical">Физическое удаление</option>
+                  </select>
+                </div>
+              </form>
+            </div>
+
+            <!-- Roles Grid -->
+            <div class="card-grid">
+              <div th:each="role : ${roles}" class="card role-card">
+                <div class="role-header">
+                  <div class="role-info">
+                    <h3 th:text="${role.roleName}">Название роли</h3>
+                    <div class="role-meta">
+                      <span class="badge badge-primary">Роль</span>
+                    </div>
+                  </div>
+                  <div class="role-actions">
+                    <input
+                      type="checkbox"
+                      th:name="ids"
+                      th:value="${role.id}"
+                      class="role-checkbox"
+                    />
+                  </div>
+                </div>
+
+                <div class="role-actions">
+                  <a
+                    th:href="@{'/roles/edit/' + ${role.id}}"
+                    class="btn btn-primary btn-sm"
+                  >
+                    <span></span> Редактировать
+                  </a>
+                  <form
+                    th:action="@{'/roles/delete/' + ${role.id}}"
+                    method="post"
+                    style="display: inline"
+                  >
+                    <button
+                      type="submit"
+                      class="btn btn-danger btn-sm"
+                      onclick="return confirm('Удалить роль?')"
+                    >
+                      <span></span> Удалить
+                    </button>
+                  </form>
+                </div>
+              </div>
+            </div>
+
+            <!-- Pagination -->
+            <div th:if="${totalPages > 1}" class="pagination">
+              <a
+                th:if="${currentPage > 0}"
+                th:href="@{/roles(page=${currentPage - 1}, query=${query})}"
+                class="btn btn-secondary"
+              >
+                <span>←</span> Предыдущая
+              </a>
+
+              <span class="pagination-info">
+                Страница <span th:text="${currentPage + 1}"></span> из
+                <span th:text="${totalPages}"></span>
+              </span>
+
+              <a
+                th:if="${currentPage < totalPages - 1}"
+                th:href="@{/roles(page=${currentPage + 1}, query=${query})}"
+                class="btn btn-secondary"
+              >
+                Следующая <span>→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Footer -->
+      <footer class="footer">
+        <div class="footer-content">
+          <p>&copy; 2025 TechStore. Все права защищены.</p>
+          <div class="footer-links">
+            <a th:href="@{/dashboard}" class="footer-link">Главная</a>
+            <a th:href="@{/products}" class="footer-link">Товары</a>
+            <a th:href="@{/categories}" class="footer-link">Категории</a>
+          </div>
+        </div>
+      </footer>
+    </div>
+
+    <script>
+      function selectAll() {
+        const checkboxes = document.querySelectorAll(".role-checkbox");
+        checkboxes.forEach((checkbox) => (checkbox.checked = true));
+      }
+
+      function clearSelection() {
+        const checkboxes = document.querySelectorAll(".role-checkbox");
+        checkboxes.forEach((checkbox) => (checkbox.checked = false));
+      }
+
+      // Обработка формы массового удаления
+      document
+        .querySelector('form[th\\:action="@{/roles/delete-multiple}"]')
+        .addEventListener("submit", function (e) {
+          const checkedBoxes = document.querySelectorAll(
+            ".role-checkbox:checked"
+          );
+          if (checkedBoxes.length === 0) {
+            e.preventDefault();
+            alert("Выберите роли для удаления");
+            return;
+          }
+        });
+    </script>
+  </body>
+</html>

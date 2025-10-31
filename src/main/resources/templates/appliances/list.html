@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="ru" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бытовая техника - TechStore</title>
+    <link rel="stylesheet" th:href="@{/style.css}">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 30px;">
+                <h1>🏠 Бытовая техника</h1>
+                <a th:href="@{/appliances/form}" class="btn btn-primary">+ Добавить технику</a>
+            </div>
+
+            <!-- Сообщения об успехе/ошибке -->
+            <div th:if="${successMessage}" class="alert alert-success" th:text="${successMessage}"></div>
+            <div th:if="${errorMessage}" class="alert alert-danger" th:text="${errorMessage}"></div>
+
+            <div th:if="${appliances != null and !appliances.empty}">
+                <div class="table-responsive">
+                    <table class="table">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Название</th>
+                                <th>Производитель</th>
+                                <th>Модель</th>
+                                <th>Изображение</th>
+                                <th>Дата создания</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr th:each="appliance : ${appliances}">
+                                <td th:text="${appliance.id}"></td>
+                                <td th:text="${appliance.productName}"></td>
+                                <td th:text="${appliance.brand?.brandName}"></td>
+                                <td th:text="${appliance.model}"></td>
+                                <td>
+                                    <img th:if="${appliance.productImageURL}" 
+                                         th:src="${appliance.productImageURL}" 
+                                         th:alt="${appliance.productName}"
+                                         style="width: 50px; height: 50px; object-fit: cover; border-radius: 4px;">
+                                    <span th:unless="${appliance.productImageURL}" style="color: #999;">Нет изображения</span>
+                                </td>
+                                <td th:text="${#temporals.format(appliance.createdAt, 'dd.MM.yyyy HH:mm')}"></td>
+                                <td>
+                                    <a th:href="@{/appliances/form/{id}(id=${appliance.id})}" class="btn btn-sm btn-outline-primary">Редактировать</a>
+                                    <form th:action="@{/appliances/delete/{id}(id=${appliance.id})}" method="post" style="display: inline-block; margin-left: 5px;">
+                                        <button type="submit" class="btn btn-sm btn-outline-danger" 
+                                                onclick="return confirm('Вы уверены, что хотите удалить эту технику?')">Удалить</button>
+                                    </form>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div th:if="${appliances == null or appliances.empty}" class="text-center" style="padding: 40px; color: #999;">
+                <h3>Бытовая техника не найдена</h3>
+                <p>Добавьте первую технику</p>
+                <a th:href="@{/appliances/form}" class="btn btn-primary">Добавить технику</a>
+            </div>
+
+            <div style="margin-top: 30px;">
+                <a th:href="@{/appliances/deleted}" class="btn btn-warning">🗑️ Удалённая техника</a>
+                <a th:href="@{/}" class="btn btn-secondary">← Назад на главную</a>
+            </div>
+        </div>
+    </div>
+</body>
+</html>
